@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welle &amp; Kreis · Trigonometrie entdecken</title>
+<style>
+  /* ========================================================================
+     DESIGN SYSTEM
+     Aesthetic: Observatorium / Schwingungslehre
+     Dark navy + warm cream + accent oxidized copper
+     Typografie: Cormorant Garamond (display) + Inter (body, fallback)
+     ======================================================================== */
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0e1626;
+    --bg-deep: #070b14;
+    --bg-card: #16213a;
+    --bg-card-alt: #1a2744;
+    --ink: #f4ead5;
+    --ink-dim: #c8b993;
+    --ink-muted: #7d7560;
+    --accent: #c8744a;
+    --accent-bright: #e9925e;
+    --accent-pale: rgba(200, 116, 74, 0.15);
+    --line: #2a3858;
+    --line-soft: #1f2c47;
+    --success: #6fa37a;
+    --warning: #d4a857;
+    --serif: 'Cormorant Garamond', 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(at 15% 0%, rgba(200, 116, 74, 0.08) 0%, transparent 50%),
+      radial-gradient(at 85% 100%, rgba(67, 92, 137, 0.12) 0%, transparent 50%);
+  }
+
+  /* ----- Layout ----- */
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 6rem;
+  }
+
+  /* ----- Header ----- */
+  header {
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 3rem;
+    position: relative;
+  }
+
+  header::before {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 300;
+  }
+
+  .lede {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-style: italic;
+    color: var(--ink-dim);
+    max-width: 36rem;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  /* ----- Progress nav ----- */
+  .progress {
+    position: sticky;
+    top: 0;
+    background: rgba(14, 22, 38, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 100;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line-soft);
+    margin: -2rem -1.5rem 2rem;
+  }
+
+  .progress-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .progress-item {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    color: var(--ink-muted);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    user-select: none;
+    background: transparent;
+  }
+
+  .progress-item.active {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .progress-item.done {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .progress-item .check {
+    margin-right: 0.3rem;
+  }
+
+  /* ----- Stations ----- */
+  .station {
+    margin-bottom: 5rem;
+    scroll-margin-top: 5rem;
+  }
+
+  .station-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .station-marker {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .station-marker .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .pflicht-tag {
+    background: var(--accent);
+    color: var(--bg);
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    margin-left: auto;
+  }
+
+  .kuer-tag {
+    background: transparent;
+    color: var(--ink-dim);
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    font-size: 0.65rem;
+    border: 1px solid var(--line);
+    margin-left: auto;
+  }
+
+  .station h2 {
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .station h2 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .intro {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--ink-dim);
+    margin: 1.5rem 0;
+    max-width: 38rem;
+  }
+
+  .intro strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ----- Cards ----- */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 2rem;
+    margin: 1.5rem 0;
+  }
+
+  .card.muted {
+    background: var(--bg-card-alt);
+    border-color: var(--line-soft);
+  }
+
+  /* ----- Concept Cartoon ----- */
+  .cartoon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .cartoon-figure {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+  }
+
+  .cartoon-figure:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .cartoon-figure.selected {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, var(--bg-card) 0%, rgba(200, 116, 74, 0.12) 100%);
+  }
+
+  .cartoon-figure.selected::before {
+    content: "✓";
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 22px;
+    height: 22px;
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .figure-name {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .figure-quote {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  /* ----- Riesenrad / Einheitskreis Canvas ----- */
+  .visualization {
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    text-align: center;
+  }
+
+  .canvas-wrap {
+    display: block;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .canvas-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .controls {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* ----- Buttons ----- */
+  .btn {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.4rem;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+  }
+
+  .btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-bright);
+    border-color: var(--accent-bright);
+    color: var(--bg);
+  }
+
+  .btn-ghost {
+    border-color: var(--line);
+    color: var(--ink-dim);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--ink-dim);
+    background: transparent;
+    color: var(--ink);
+  }
+
+  /* ----- Slider ----- */
+  .slider-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1 1 280px;
+    max-width: 380px;
+  }
+
+  .slider-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .slider-label span:last-child {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: var(--line);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  /* ----- Eingabefelder ----- */
+  textarea, input[type="text"] {
+    width: 100%;
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 0.9rem 1rem;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    border-radius: 2px;
+    transition: border-color 0.2s ease;
+    resize: vertical;
+  }
+
+  textarea:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  textarea {
+    min-height: 80px;
+    line-height: 1.5;
+    font-family: var(--serif);
+    font-size: 1.1rem;
+  }
+
+  .field-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+
+  .field-group {
+    margin-bottom: 1.5rem;
+  }
+
+  /* ----- Locked elements ----- */
+  .locked {
+    opacity: 0.4;
+    pointer-events: none;
+    filter: blur(1.5px);
+    transition: all 0.5s ease;
+  }
+
+  .lock-message {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-muted);
+    text-align: center;
+    margin: 1.5rem 0;
+    padding: 1rem;
+    border: 1px dashed var(--line);
+    border-radius: 4px;
+  }
+
+  /* ----- Reveal ----- */
+  .reveal {
+    background: var(--bg-card-alt);
+    border-left: 3px solid var(--accent);
+    padding: 1.5rem;
+    margin: 2rem 0;
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    line-height: 1.6;
+    border-radius: 0 4px 4px 0;
+    animation: fadeInUp 0.6s ease;
+  }
+
+  .reveal strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ----- Numbered list of insights ----- */
+  .insights {
+    list-style: none;
+    counter-reset: insight;
+  }
+
+  .insights li {
+    counter-increment: insight;
+    padding: 0.75rem 0 0.75rem 3.5rem;
+    position: relative;
+    border-bottom: 1px solid var(--line-soft);
+    font-family: var(--serif);
+    font-size: 1.1rem;
+  }
+
+  .insights li:last-child {
+    border-bottom: none;
+  }
+
+  .insights li::before {
+    content: counter(insight, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.75rem;
+    font-family: var(--mono);
+    font-size: 1.3rem;
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  /* ----- Eigenschaften table ----- */
+  .props-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.95rem;
+  }
+
+  .props-table th, .props-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .props-table th {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .props-table td:first-child {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-dim);
+    font-size: 1rem;
+  }
+
+  /* ----- Function selectors ----- */
+  .fn-selector {
+    display: flex;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+  }
+
+  .fn-pill {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--ink-dim);
+    transition: all 0.2s ease;
+  }
+
+  .fn-pill:hover {
+    border-color: var(--ink-dim);
+    color: var(--ink);
+  }
+
+  .fn-pill.active {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  /* ----- Value readout ----- */
+  .value-readout {
+    display: flex;
+    gap: 2.5rem;
+    justify-content: center;
+    padding: 0.75rem 0 0;
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+    flex-wrap: wrap;
+  }
+  .val-sin { color: var(--success); }
+  .val-cos { color: var(--warning); opacity: 0.35; transition: opacity 0.3s; }
+  .val-cos.cos-on { opacity: 1; }
+  .value-readout strong { font-size: 1.15em; }
+
+  /* Bogen-Buttons */
+  .bogen-btn.active {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  /* Resources section */
+  .resources {
+    background: var(--bg-card-alt);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 2rem;
+    margin: 4rem 0 2rem;
+  }
+  .resources h3 {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.6rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .resources .subhead {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 1.5rem 0 0.75rem;
+  }
+  .resources ul {
+    list-style: none;
+    padding: 0;
+  }
+  .resources li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-family: var(--sans);
+    font-size: 0.95rem;
+  }
+  .resources li:last-child { border-bottom: none; }
+  .resources a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--accent);
+    transition: color 0.2s;
+  }
+  .resources a:hover { color: var(--accent); }
+  .resources .res-meta {
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    margin-left: 0.4rem;
+  }
+
+  /* ----- Mystery / closing question ----- */
+  .mystery {
+    background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-deep) 100%);
+    border: 1px solid var(--accent);
+    padding: 2.5rem;
+    margin: 3rem 0 1rem;
+    border-radius: 4px;
+    text-align: center;
+    position: relative;
+  }
+
+  .mystery::before, .mystery::after {
+    content: "✦";
+    position: absolute;
+    color: var(--accent);
+    font-size: 1.2rem;
+  }
+
+  .mystery::before { top: 1rem; left: 1rem; }
+  .mystery::after  { bottom: 1rem; right: 1rem; }
+
+  .mystery .eyebrow {
+    margin-bottom: 1rem;
+  }
+
+  .mystery h3 {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.4;
+    max-width: 32rem;
+    margin: 0 auto 1.5rem;
+  }
+
+  /* ----- Save indicator ----- */
+  .save-status {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    padding: 0.5rem 0.9rem;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.3s ease;
+    z-index: 200;
+  }
+
+  .save-status.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ----- Footer summary ----- */
+  .summary-card {
+    background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg) 100%);
+    border: 1px solid var(--accent);
+    padding: 2.5rem;
+    margin: 3rem 0;
+    border-radius: 4px;
+  }
+
+  .summary-card h3 {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.8rem;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+
+  .summary-content {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+
+  .summary-empty {
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .summary-quote {
+    border-left: 2px solid var(--accent);
+    padding-left: 1rem;
+    margin: 1rem 0;
+    color: var(--ink);
+  }
+
+  .summary-quote-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 0.3rem;
+  }
+
+  /* ----- Footer ----- */
+  footer {
+    text-align: center;
+    margin-top: 6rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line-soft);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  footer .ornament {
+    color: var(--accent);
+    margin: 0 0.5rem;
+  }
+
+  /* ----- Helper / utility ----- */
+  .small {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    font-family: var(--sans);
+  }
+
+  .row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  /* ----- Responsive ----- */
+  @media (max-width: 720px) {
+    .container { padding: 1rem 1rem 4rem; }
+    header { padding: 2rem 1rem 1.5rem; }
+    .progress-item { font-size: 0.6rem; padding: 0.3rem 0.5rem; }
+    .card { padding: 1.5rem; }
+    .controls { flex-direction: column; align-items: stretch; }
+    .slider-wrap { max-width: 100%; }
+  }
+
+  /* ----- Print: hide interactive bits ----- */
+  @media print {
+    .progress, .controls, .btn, .save-status { display: none !important; }
+    body { background: white; color: black; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="eyebrow">Mathematik · Klasse 10 · Vorbereitung</div>
+    <h1>Welle <em>&amp;</em> Kreis</h1>
+    <p class="lede">Wie aus einer Drehung eine Schwingung wird — und warum sin, cos und tan dieselbe Geschichte aus drei Blickwinkeln erzählen.</p>
+  </header>
+
+  <!-- Progress nav -->
+  <nav class="progress">
+    <div class="progress-inner" id="progress-inner">
+      <span class="progress-item" data-target="station-1">01 · Vermutung</span>
+      <span class="progress-item" data-target="station-2">02 · Riesenrad</span>
+      <span class="progress-item" data-target="station-3">03 · Einheitskreis</span>
+      <span class="progress-item" data-target="station-4">04 · Sinus</span>
+      <span class="progress-item" data-target="station-5">05 · Bogenmaß</span>
+      <span class="progress-item" data-target="station-6">06 · Erkundung</span>
+      <span class="progress-item" data-target="station-7">07 · Mitnehmen</span>
+    </div>
+  </nav>
+
+  <!-- ============ STATION 1 ============ -->
+  <section class="station" id="station-1">
+    <div class="station-header">
+      <div class="station-marker">
+        <span class="dot"></span> Station 01
+        <span class="pflicht-tag">Pflicht</span>
+      </div>
+      <h2>Bevor du <em>irgendetwas</em> ausrechnest</h2>
+    </div>
+
+    <p class="intro">
+      Stell dir ein Riesenrad vor. Es dreht sich gleichmäßig — eine Umdrehung dauert, sagen wir, eine Minute. Du sitzt in einer Gondel.
+      <strong>Wie verändert sich deine Höhe über der Zeit?</strong>
+    </p>
+
+    <p class="intro">
+      Drei Schüler:innen behaupten unterschiedliches. Wem stimmst du <em>aus dem Bauch</em> zu — bevor du nachdenkst?
+    </p>
+
+    <div class="cartoon-grid" id="cartoon-grid">
+      <div class="cartoon-figure" data-id="lina">
+        <div class="figure-name">Lina</div>
+        <div class="figure-quote">„Die Höhe steigt gleichmäßig an, dann bleibt sie oben kurz stehen, dann fällt sie wieder."</div>
+      </div>
+      <div class="cartoon-figure" data-id="tarik">
+        <div class="figure-name">Tarik</div>
+        <div class="figure-quote">„Der Graph sieht aus wie eine Wellenlinie, die immer wieder gleich hoch und gleich tief geht — und das wiederholt sich endlos."</div>
+      </div>
+      <div class="cartoon-figure" data-id="mira">
+        <div class="figure-name">Mira</div>
+        <div class="figure-quote">„Das ist eine Gerade, die nach oben geht. Bei jeder Umdrehung kommt eine konstante Höhe dazu."</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field-group">
+        <label class="field-label">Deine Begründung (ein, zwei Sätze)</label>
+        <textarea id="cartoon-reason" placeholder="Warum stimmst du dieser Person zu — oder warum keinem von ihnen?"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATION 2 ============ -->
+  <section class="station" id="station-2">
+    <div class="station-header">
+      <div class="station-marker">
+        <span class="dot"></span> Station 02
+        <span class="pflicht-tag">Pflicht</span>
+      </div>
+      <h2>Schau dir das <em>Riesenrad</em> an</h2>
+    </div>
+
+    <p class="intro">
+      Starte die Animation. Während sich die Gondel dreht, wird ihre Höhe gleichzeitig rechts auf den Graphen übertragen.
+      <strong>Beobachte erst — bewerte später.</strong>
+    </p>
+
+    <div class="visualization">
+      <div class="canvas-wrap">
+        <svg id="ferris-svg" viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" aria-label="Riesenrad mit Höhen-Zeit-Diagramm">
+          <!-- background grid -->
+          <defs>
+            <pattern id="grid-ferris" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1f2c47" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="720" height="320" fill="#070b14"/>
+          <rect x="320" y="40" width="380" height="240" fill="url(#grid-ferris)" opacity="0.6"/>
+
+          <!-- Ferris wheel -->
+          <g id="ferris-group">
+            <!-- support -->
+            <line x1="160" y1="160" x2="120" y2="290" stroke="#7d7560" stroke-width="3"/>
+            <line x1="160" y1="160" x2="200" y2="290" stroke="#7d7560" stroke-width="3"/>
+            <line x1="100" y1="290" x2="220" y2="290" stroke="#7d7560" stroke-width="4"/>
+            <!-- wheel circle -->
+            <circle cx="160" cy="160" r="100" fill="none" stroke="#2a3858" stroke-width="2"/>
+            <!-- spokes -->
+            <g id="spokes" stroke="#2a3858" stroke-width="1">
+              <line x1="160" y1="160" x2="260" y2="160"/>
+              <line x1="160" y1="160" x2="60"  y2="160"/>
+              <line x1="160" y1="160" x2="160" y2="60"/>
+              <line x1="160" y1="160" x2="160" y2="260"/>
+            </g>
+            <!-- center -->
+            <circle cx="160" cy="160" r="6" fill="#c8744a"/>
+            <!-- gondola (animated) -->
+            <g id="gondola">
+              <line x1="160" y1="160" x2="260" y2="160" stroke="#c8744a" stroke-width="2"/>
+              <circle cx="260" cy="160" r="10" fill="#e9925e" stroke="#f4ead5" stroke-width="1.5"/>
+            </g>
+          </g>
+
+          <!-- Diagram on the right -->
+          <g id="diagram-group">
+            <!-- axes -->
+            <line x1="340" y1="160" x2="700" y2="160" stroke="#7d7560" stroke-width="1"/>
+            <line x1="340" y1="60"  x2="340" y2="260" stroke="#7d7560" stroke-width="1"/>
+            <!-- axis labels -->
+            <text x="700" y="175" fill="#c8b993" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="end">Zeit →</text>
+            <text x="345" y="65"  fill="#c8b993" font-family="JetBrains Mono, monospace" font-size="11">Höhe</text>
+            <!-- y reference lines -->
+            <line x1="338" y1="60"  x2="342" y2="60"  stroke="#7d7560" stroke-width="1"/>
+            <line x1="338" y1="260" x2="342" y2="260" stroke="#7d7560" stroke-width="1"/>
+            <text x="333" y="64"  fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">+1</text>
+            <text x="333" y="264" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">−1</text>
+            <text x="333" y="164" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">0</text>
+            <!-- the trace path -->
+            <path id="trace" d="" fill="none" stroke="#e9925e" stroke-width="2"/>
+            <!-- height connection: dashed horizontal from gondola to current trace point -->
+            <line id="ferris-height-line" x1="260" y1="160" x2="340" y2="160" stroke="#e9925e" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+            <!-- moving dot -->
+            <circle id="trace-dot" cx="340" cy="160" r="4" fill="#f4ead5"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="ferris-play">Drehung starten</button>
+        <button class="btn btn-ghost" id="ferris-reset">Zurücksetzen</button>
+      </div>
+    </div>
+
+    <div class="card muted">
+      <div class="field-group">
+        <label class="field-label">Was hast du beobachtet?</label>
+        <textarea id="ferris-observation" placeholder="Notiere zwei oder drei Dinge, die dir auffallen — auch wenn du sie noch nicht erklären kannst."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Wer hatte recht — Lina, Tarik oder Mira?</label>
+        <textarea id="cartoon-after" placeholder="Würdest du nach der Animation immer noch dieselbe Person wählen wie zu Beginn? Begründe."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATION 3 ============ -->
+  <section class="station" id="station-3">
+    <div class="station-header">
+      <div class="station-marker">
+        <span class="dot"></span> Station 03
+        <span class="pflicht-tag">Pflicht</span>
+      </div>
+      <h2>Vom Riesenrad zum <em>Einheitskreis</em></h2>
+    </div>
+
+    <p class="intro">
+      Das Riesenrad ist nur ein Bild für etwas viel Allgemeineres: ein Punkt, der sich auf einem Kreis dreht. Wir nehmen den <strong>Einheitskreis</strong> — Radius 1, Mittelpunkt im Ursprung. Den Drehwinkel nennen wir <em>α</em>.
+    </p>
+
+    <p class="intro">
+      Bewege den Schieberegler. Beobachte: Was passiert mit der <strong>Höhe</strong> des Punktes (also seiner y-Koordinate) und mit seiner <strong>seitlichen Lage</strong> (x-Koordinate)?
+    </p>
+
+    <div class="visualization">
+      <div class="canvas-wrap">
+        <svg id="circle-svg" viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" aria-label="Einheitskreis mit Drehwinkel">
+          <rect width="700" height="360" fill="#070b14"/>
+          <!-- left: unit circle -->
+          <g id="circle-left" transform="translate(180, 180)">
+            <!-- axes -->
+            <line x1="-130" y1="0" x2="130" y2="0" stroke="#2a3858" stroke-width="1"/>
+            <line x1="0" y1="-130" x2="0" y2="130" stroke="#2a3858" stroke-width="1"/>
+            <!-- circle -->
+            <circle cx="0" cy="0" r="120" fill="none" stroke="#7d7560" stroke-width="1.5"/>
+            <!-- ticks at unit -->
+            <text x="125" y="-5" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="10">1</text>
+            <text x="-130" y="-5" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="10">−1</text>
+            <text x="6" y="-118" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="10">1</text>
+            <text x="6" y="130" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="10">−1</text>
+            <!-- angle arc -->
+            <path id="angle-arc" d="" fill="none" stroke="#c8744a" stroke-width="1.5" opacity="0.6"/>
+            <!-- right triangle (filled, behind everything) -->
+            <polygon id="triangle" points="0,0 120,0 120,0" fill="rgba(233,146,94,0.10)" stroke="rgba(233,146,94,0.35)" stroke-width="1"/>
+            <!-- right angle marker at (px, 0) -->
+            <path id="right-angle" d="" fill="none" stroke="#c8b993" stroke-width="1" opacity="0.7"/>
+            <!-- radius line (hypotenuse) -->
+            <line id="radius-line" x1="0" y1="0" x2="120" y2="0" stroke="#e9925e" stroke-width="2"/>
+            <!-- y projection (sin = Gegenkathete) -->
+            <line id="sin-line" x1="120" y1="0" x2="120" y2="0" stroke="#6fa37a" stroke-width="2.5"/>
+            <!-- x projection (cos = Ankathete) -->
+            <line id="cos-line" x1="0" y1="0" x2="120" y2="0" stroke="#d4a857" stroke-width="2.5" opacity="0.7"/>
+            <!-- side labels -->
+            <text id="label-hypo" x="60" y="-10" fill="#e9925e" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" font-weight="500">r = 1</text>
+            <text id="label-opp" x="128" y="0" fill="#6fa37a" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="start" dominant-baseline="middle">sin α</text>
+            <text id="label-adj" x="60" y="14" fill="#d4a857" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">cos α</text>
+            <!-- sin horizontal projection to y-axis (dashed value reading) -->
+            <line id="sin-proj-h" x1="120" y1="0" x2="0" y2="0" stroke="#6fa37a" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.7"/>
+            <circle id="sin-axis-dot" cx="0" cy="0" r="3" fill="#6fa37a"/>
+            <text id="sin-axis-val" x="-12" y="0" fill="#6fa37a" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end" dominant-baseline="middle">0.000</text>
+            <!-- cos value reading on x-axis -->
+            <circle id="cos-axis-dot" cx="120" cy="0" r="3" fill="#d4a857" opacity="0"/>
+            <text id="cos-axis-val" x="120" y="28" fill="#d4a857" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" opacity="0">0.000</text>
+            <!-- point P -->
+            <circle id="circle-point" cx="120" cy="0" r="5" fill="#f4ead5"/>
+            <!-- alpha label -->
+            <text id="alpha-label" x="20" y="-8" fill="#c8744a" font-family="JetBrains Mono, monospace" font-size="11">α</text>
+          </g>
+
+          <!-- right: graph -->
+          <g id="circle-right" transform="translate(360, 180)">
+            <!-- frame -->
+            <line x1="0" y1="0" x2="320" y2="0" stroke="#7d7560" stroke-width="1"/>
+            <line x1="0" y1="-130" x2="0" y2="130" stroke="#7d7560" stroke-width="1"/>
+            <!-- y ticks -->
+            <line x1="-3" y1="-100" x2="3" y2="-100" stroke="#7d7560"/>
+            <line x1="-3" y1="100"  x2="3" y2="100" stroke="#7d7560"/>
+            <text x="-7" y="-96" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">+1</text>
+            <text x="-7" y="104"  fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">−1</text>
+            <!-- x ticks at angles -->
+            <g id="angle-ticks"></g>
+            <!-- traced curve -->
+            <path id="circle-trace" d="" fill="none" stroke="#6fa37a" stroke-width="2"/>
+            <!-- secondary trace (cos, optional) -->
+            <path id="circle-trace-cos" d="" fill="none" stroke="#d4a857" stroke-width="2" opacity="0"/>
+            <!-- moving dot -->
+            <circle id="circle-graph-dot" cx="0" cy="0" r="4" fill="#6fa37a"/>
+            <circle id="circle-graph-dot-cos" cx="0" cy="-100" r="4" fill="#d4a857" opacity="0"/>
+            <text x="320" y="20" fill="#c8b993" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="end">α →</text>
+          </g>
+
+          <!-- legend -->
+          <g transform="translate(20, 20)">
+            <line x1="0" y1="6" x2="20" y2="6" stroke="#6fa37a" stroke-width="2.5"/>
+            <text x="26" y="10" fill="#c8b993" font-family="JetBrains Mono, monospace" font-size="10">Höhe (y)</text>
+            <line x1="100" y1="6" x2="120" y2="6" stroke="#d4a857" stroke-width="2.5"/>
+            <text x="126" y="10" fill="#c8b993" font-family="JetBrains Mono, monospace" font-size="10">Breite (x)</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="value-readout" id="circ-readout">
+        <span id="readout-sin" class="val-sin">sin(0°) = <strong>0.000</strong></span>
+        <span id="readout-cos" class="val-cos">cos(0°) = <strong>1.000</strong></span>
+      </div>
+
+      <div class="controls">
+        <div class="slider-wrap">
+          <div class="slider-label">
+            <span>Drehwinkel α</span>
+            <span id="alpha-value">0°</span>
+          </div>
+          <input type="range" id="alpha-slider" min="0" max="720" value="0">
+        </div>
+        <button class="btn btn-ghost" id="alpha-auto">Automatisch</button>
+        <button class="btn btn-ghost" id="toggle-cos">Breite (x) zeigen</button>
+      </div>
+    </div>
+
+    <div class="card muted">
+      <div class="field-group">
+        <label class="field-label">Drei Eigenschaften des grünen Graphen</label>
+        <textarea id="three-properties" placeholder="Beispiel: Der Graph wiederholt sich nach einer vollen Umdrehung. Der höchste Wert ist 1. … Was fällt dir noch auf?"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATION 4 ============ -->
+  <section class="station" id="station-4">
+    <div class="station-header">
+      <div class="station-marker">
+        <span class="dot"></span> Station 04
+        <span class="pflicht-tag">Pflicht</span>
+      </div>
+      <h2>Der Graph hat einen <em>Namen</em></h2>
+    </div>
+
+    <p class="intro">
+      Was du in Station 3 gezeichnet hast, ist die berühmteste Wellenkurve der Mathematik. Sie heißt <strong>Sinus</strong>. Wir schreiben:
+    </p>
+
+    <div class="card center">
+      <div style="font-family: var(--serif); font-size: 2.5rem; font-style: italic; color: var(--accent); padding: 1rem;">
+        f(x) = sin(x)
+      </div>
+      <div class="small">Statt α schreibt man oft x — der Wert auf der waagerechten Achse. Der Sinus eines Winkels ist die <em>Höhe</em> des entsprechenden Punktes auf dem Einheitskreis.</div>
+    </div>
+
+    <p class="intro">
+      Die Sinusfunktion hat einige Eigenschaften, die du in Station 3 schon entdeckt hast — und vielleicht noch ein paar mehr. Ergänze deine Liste:
+    </p>
+
+    <div class="card">
+      <div class="field-group">
+        <label class="field-label">Wertebereich · Wo liegt der Graph?</label>
+        <textarea id="prop-range" placeholder="Welcher kleinste, welcher größte Wert? Begründe mit dem Einheitskreis."></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Periodizität · Wann wiederholt er sich?</label>
+        <textarea id="prop-period" placeholder="Nach wie vielen Grad — oder im Bogenmaß: nach welcher Strecke?"></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Nullstellen · Wo schneidet er die x-Achse?</label>
+        <textarea id="prop-zeros" placeholder="Welche Drehwinkel ergeben Höhe 0?"></textarea>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <strong>Sicherung.</strong> Du weißt jetzt: Der Sinusgraph entsteht aus der gleichmäßigen Drehung eines Punktes auf dem Einheitskreis, indem man dessen Höhe gegen den Drehwinkel aufträgt. Er ist nicht linear (sorry, Mira) — er schwingt periodisch zwischen −1 und +1.
+      <br><br>
+      Eine letzte Pflichtsache fehlt noch: Warum stehen auf der x-Achse Beschriftungen wie π/2 und 2π statt 90° und 360°? Das klärt Station 05.
+    </div>
+  </section>
+
+  <!-- ============ STATION 5: BOGENMASS ============ -->
+  <section class="station" id="station-5">
+    <div class="station-header">
+      <div class="station-marker">
+        <span class="dot"></span> Station 05
+        <span class="pflicht-tag">Pflicht</span>
+      </div>
+      <h2>Statt Grad: das <em>Bogenmaß</em></h2>
+    </div>
+
+    <p class="intro">
+      Auf der x-Achse der Sinuskurve standen Beschriftungen wie <em>π/2, π, 2π</em>. Was sollen die da? Die Antwort versteckt sich am Einheitskreis — du musst nur einmal hingucken.
+    </p>
+
+    <p class="intro">
+      Wenn du am Einheitskreis (Radius 1) den Drehwinkel <em>α</em> abträgst, entsteht ein Bogen. Die <strong>Länge dieses Bogens</strong> ist das <strong>Bogenmaß</strong> des Winkels — eine reine Zahl, ohne Einheit.
+    </p>
+
+    <div class="visualization">
+      <div class="canvas-wrap">
+        <svg id="bogen-svg" viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" aria-label="Bogenmaß: Bogen am Einheitskreis und abgewickelt">
+          <rect width="480" height="260" fill="#070b14"/>
+          <!-- unit circle -->
+          <g transform="translate(110, 130)">
+            <line x1="-105" y1="0" x2="105" y2="0" stroke="#2a3858" stroke-width="1"/>
+            <line x1="0" y1="-105" x2="0" y2="105" stroke="#2a3858" stroke-width="1"/>
+            <circle cx="0" cy="0" r="90" fill="none" stroke="#7d7560" stroke-width="1"/>
+            <text x="93" y="-5" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="9">1</text>
+            <!-- highlighted arc = the Bogen -->
+            <path id="bogen-arc" d="" fill="none" stroke="#e9925e" stroke-width="3.5"/>
+            <!-- moving radius -->
+            <line id="bogen-radius" x1="0" y1="0" x2="90" y2="0" stroke="#c8744a" stroke-width="2"/>
+            <line x1="0" y1="0" x2="90" y2="0" stroke="#7d7560" stroke-width="1" opacity="0.4" stroke-dasharray="2 2"/>
+            <text id="bogen-alpha" x="22" y="-6" fill="#c8744a" font-family="JetBrains Mono, monospace" font-size="11">α</text>
+          </g>
+          <!-- ruler showing the unrolled arc -->
+          <g transform="translate(245, 170)">
+            <text x="0" y="-14" fill="#c8b993" font-family="JetBrains Mono, monospace" font-size="10">Bogen abgewickelt:</text>
+            <line x1="0" y1="0" x2="220" y2="0" stroke="#7d7560" stroke-width="1"/>
+            <!-- ruler ticks at π/2, π, 3π/2, 2π using scale 90/π px per radian -->
+            <g stroke="#7d7560" font-family="JetBrains Mono, monospace" font-size="8" fill="#7d7560">
+              <line x1="45" y1="-3" x2="45" y2="3"/><text x="45" y="14" text-anchor="middle">π/2</text>
+              <line x1="90" y1="-3" x2="90" y2="3"/><text x="90" y="14" text-anchor="middle">π</text>
+              <line x1="135" y1="-3" x2="135" y2="3"/><text x="135" y="14" text-anchor="middle">3π/2</text>
+              <line x1="180" y1="-3" x2="180" y2="3"/><text x="180" y="14" text-anchor="middle">2π</text>
+            </g>
+            <line id="bogen-line" x1="0" y1="0" x2="0" y2="0" stroke="#e9925e" stroke-width="3.5"/>
+            <text id="bogen-value" x="0" y="-30" fill="#e9925e" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500">α = 60° = π/3 ≈ 1.047</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-ghost bogen-btn" data-deg="30">30°</button>
+        <button class="btn btn-ghost bogen-btn" data-deg="45">45°</button>
+        <button class="btn btn-ghost bogen-btn active" data-deg="60">60°</button>
+        <button class="btn btn-ghost bogen-btn" data-deg="90">90°</button>
+        <button class="btn btn-ghost bogen-btn" data-deg="120">120°</button>
+        <button class="btn btn-ghost bogen-btn" data-deg="180">180°</button>
+        <button class="btn btn-ghost bogen-btn" data-deg="270">270°</button>
+        <button class="btn btn-ghost bogen-btn" data-deg="360">360°</button>
+      </div>
+    </div>
+
+    <p class="intro">
+      <strong>Faustregel.</strong> Grad → Bogenmaß bedeutet „mal π, geteilt durch 180". <em>Beispiel: 120° = 120·π/180 = 2π/3.</em> Der ganze Kreis ist 360° — also Bogenlänge 2π·1 = 2π. Daraus ergibt sich alles andere.
+    </p>
+
+    <div class="card">
+      <table class="props-table">
+        <thead>
+          <tr><th>Grad</th><th>Bogenmaß</th><th>Dezimal</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>30°</td><td>π/6</td><td>≈ 0.524</td></tr>
+          <tr><td>45°</td><td>π/4</td><td>≈ 0.785</td></tr>
+          <tr><td>60°</td><td>π/3</td><td>≈ 1.047</td></tr>
+          <tr><td>90°</td><td>π/2</td><td>≈ 1.571</td></tr>
+          <tr><td>180°</td><td>π</td><td>≈ 3.142</td></tr>
+          <tr><td>360°</td><td>2π</td><td>≈ 6.283</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="field-group">
+        <label class="field-label">Schnelle Umrechnung</label>
+        <input type="text" id="bogen-quick" placeholder="Wandle 135° in Bogenmaß um (als Bruch mit π).">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Warum das wichtig ist</label>
+        <textarea id="bogen-reflect" placeholder="Was ist der Vorteil, beim Sinusgraphen die x-Achse in Bogenmaß zu beschriften statt in Grad? (Eine Idee genügt.)"></textarea>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <strong>Merke.</strong> Bogenmaß ist nichts Mysteriöses — es ist die <em>Bogenlänge</em> auf dem Einheitskreis. Damit ist ein Winkel eine reine Zahl, ohne Einheit. Ab jetzt schreibt man die Sinuskurve fast immer mit Bogenmaß als x-Wert: <em>f(x) = sin(x)</em> mit x in Radiant.
+    </div>
+  </section>
+
+  <!-- ============ STATION 6 ============ -->
+  <section class="station" id="station-6">
+    <div class="station-header">
+      <div class="station-marker">
+        <span class="dot"></span> Station 06
+        <span class="kuer-tag">Erkundung · Kür</span>
+      </div>
+      <h2>Cosinus &amp; Tangens — <em>was haben die mit dem Kreis zu tun?</em></h2>
+    </div>
+
+    <p class="intro">
+      In Station 3 konntest du dir schon die <em>Breite</em> des Punktes (also die x-Koordinate) anzeigen lassen. Die ist auch eine Funktion vom Drehwinkel. Diese Funktion heißt <strong>Cosinus</strong>.
+    </p>
+
+    <p class="intro">
+      Und der <strong>Tangens</strong>? Der ist das Verhältnis aus Höhe und Breite: <em>tan(x) = sin(x) / cos(x)</em>. Schau dir alle drei zusammen an:
+    </p>
+
+    <div class="visualization">
+      <div class="canvas-wrap">
+        <svg id="three-svg" viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" aria-label="sin, cos und tan im Vergleich">
+          <rect width="720" height="320" fill="#070b14"/>
+          <defs>
+            <pattern id="grid-three" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1f2c47" stroke-width="0.5"/>
+            </pattern>
+            <clipPath id="three-clip">
+              <rect x="40" y="40" width="640" height="240"/>
+            </clipPath>
+          </defs>
+          <rect x="40" y="40" width="640" height="240" fill="url(#grid-three)"/>
+          <!-- axes -->
+          <line x1="40" y1="160" x2="680" y2="160" stroke="#7d7560" stroke-width="1"/>
+          <line x1="360" y1="40" x2="360" y2="280" stroke="#7d7560" stroke-width="1"/>
+          <!-- y ticks -->
+          <line x1="356" y1="80" x2="364" y2="80" stroke="#7d7560"/>
+          <line x1="356" y1="240" x2="364" y2="240" stroke="#7d7560"/>
+          <text x="350" y="84" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">+1</text>
+          <text x="350" y="244" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">−1</text>
+          <!-- x ticks at multiples of pi -->
+          <g id="three-xticks"></g>
+          <!-- function paths -->
+          <g clip-path="url(#three-clip)">
+            <!-- tan asymptotes at ±π/2, ±3π/2 (xToPx: center=360, 2π→320px) -->
+            <g id="tan-asymptotes" opacity="0">
+              <line x1="120" y1="40" x2="120" y2="280" stroke="#c8744a" stroke-width="1" stroke-dasharray="5 3"/>
+              <line x1="280" y1="40" x2="280" y2="280" stroke="#c8744a" stroke-width="1" stroke-dasharray="5 3"/>
+              <line x1="440" y1="40" x2="440" y2="280" stroke="#c8744a" stroke-width="1" stroke-dasharray="5 3"/>
+              <line x1="600" y1="40" x2="600" y2="280" stroke="#c8744a" stroke-width="1" stroke-dasharray="5 3"/>
+            </g>
+            <path id="path-sin" d="" fill="none" stroke="#6fa37a" stroke-width="2"/>
+            <path id="path-cos" d="" fill="none" stroke="#d4a857" stroke-width="2"/>
+            <path id="path-tan" d="" fill="none" stroke="#c8744a" stroke-width="2"/>
+          </g>
+          <!-- legend -->
+          <g transform="translate(50, 50)">
+            <g class="legend-row" data-fn="sin" style="cursor:pointer;">
+              <line x1="0" y1="6" x2="20" y2="6" stroke="#6fa37a" stroke-width="2.5"/>
+              <text x="26" y="10" fill="#c8b993" font-family="JetBrains Mono, monospace" font-size="11">sin(x)</text>
+            </g>
+            <g class="legend-row" data-fn="cos" transform="translate(0, 18)" style="cursor:pointer;">
+              <line x1="0" y1="6" x2="20" y2="6" stroke="#d4a857" stroke-width="2.5"/>
+              <text x="26" y="10" fill="#c8b993" font-family="JetBrains Mono, monospace" font-size="11">cos(x)</text>
+            </g>
+            <g class="legend-row" data-fn="tan" transform="translate(0, 36)" style="cursor:pointer;">
+              <line x1="0" y1="6" x2="20" y2="6" stroke="#c8744a" stroke-width="2.5"/>
+              <text x="26" y="10" fill="#c8b993" font-family="JetBrains Mono, monospace" font-size="11">tan(x)</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="fn-selector">
+        <button class="fn-pill active" data-fn="sin">sin</button>
+        <button class="fn-pill active" data-fn="cos">cos</button>
+        <button class="fn-pill" data-fn="tan">tan</button>
+      </div>
+      <div class="small">Tippe auf die Funktionsnamen, um sie ein- oder auszublenden. Probier verschiedene Kombinationen!</div>
+    </div>
+
+    <div class="card muted">
+      <div class="field-group">
+        <label class="field-label">Was haben sin und cos gemeinsam?</label>
+        <textarea id="prop-sincos-common" placeholder="Form, Periode, Wertebereich, Maxima/Minima …"></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Worin unterscheiden sie sich?</label>
+        <textarea id="prop-sincos-diff" placeholder="Wo liegen die Maxima? Die Nullstellen? Sind sie gegeneinander verschoben?"></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Was ist mit tan auffällig anders?</label>
+        <textarea id="prop-tan" placeholder="Wo wird tan unbestimmt? Wie sieht der Verlauf aus? Was passiert bei x = π/2?"></textarea>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <strong>Hinweis zum Tangens.</strong> tan ist tatsächlich der „rebellische" der drei. Da tan(x) = sin(x) / cos(x), wird er <em>unendlich</em>, wann immer cos(x) = 0 ist — also bei x = π/2, 3π/2, … An diesen Stellen hat der Graph sogenannte <em>Polstellen</em> (senkrechte Asymptoten). Achte beim Vergleich darauf, wo cos die x-Achse schneidet — genau dort wird's beim Tangens spannend.
+    </div>
+  </section>
+
+  <!-- ============ STATION 7 ============ -->
+  <section class="station" id="station-7">
+    <div class="station-header">
+      <div class="station-marker">
+        <span class="dot"></span> Station 07
+        <span class="pflicht-tag">Pflicht</span>
+      </div>
+      <h2>Was du <em>mitnimmst</em></h2>
+    </div>
+
+    <p class="intro">
+      Vor der nächsten Mathe-Stunde: Halte hier fest, was du dir merken willst und welche Frage du <em>mitbringst</em>. Genau diese Frage wird der Anker der nächsten Stunde sein.
+    </p>
+
+    <div class="card">
+      <div class="field-group">
+        <label class="field-label">Meine wichtigste Erkenntnis aus dieser Vorbereitung</label>
+        <textarea id="takeaway-insight" placeholder="In einem Satz: Was hast du verstanden, das du vorher nicht wusstest?"></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Meine offene Frage für die Stunde</label>
+        <textarea id="takeaway-question" placeholder="Was möchtest du in der Stunde geklärt bekommen? Was ist dir noch unklar oder seltsam?"></textarea>
+      </div>
+    </div>
+
+    <div class="mystery">
+      <div class="eyebrow">Bonus-Vermutung</div>
+      <h3>„Was passiert mit dem Sinusgraph, wenn der Punkt nicht auf einem Einheitskreis, sondern auf einem Kreis mit Radius 2 läuft?"</h3>
+      <textarea id="mystery-guess" placeholder="Vermute. Skizziere notfalls auf Papier. In der Stunde überprüfen wir es."></textarea>
+    </div>
+
+    <!-- Summary card -->
+    <div class="summary-card" id="summary-card">
+      <h3>Dein Mitnehm-Brief</h3>
+      <div id="summary-content" class="summary-content">
+        <p class="summary-empty">Sobald du Felder oben ausfüllst, erscheint hier deine Zusammenfassung — bring sie in die Stunde mit (Screenshot oder ausgedruckt).</p>
+      </div>
+    </div>
+
+    <div class="row" style="justify-content: center; margin-top: 2rem;">
+      <button class="btn btn-primary" id="print-summary">Brief drucken / als PDF speichern</button>
+      <button class="btn btn-ghost" id="reset-all">Alles zurücksetzen</button>
+    </div>
+  </section>
+
+  <!-- ============ RESOURCES ============ -->
+  <section class="resources" id="resources">
+    <div class="eyebrow" style="margin-bottom: 0.5rem;">Wenn du noch tiefer einsteigen willst</div>
+    <h3>Videos &amp; Aufgaben</h3>
+    <p class="small" style="margin-bottom: 0.5rem;">Kuratierte Auswahl aus dem Netz — Erklärvideos zum Wiederholen und Aufgabensammlungen zum Üben. Externe Links öffnen in neuem Tab.</p>
+
+    <div class="subhead">Erklärvideos · YouTube</div>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=mgDaaj9xBj4" target="_blank" rel="noopener">Trigonometrie — Einführung (Lehrerschmidt)</a><span class="res-meta">· Hypotenuse, An- und Gegenkathete · Klasse 8–10</span></li>
+      <li><a href="https://www.youtube.com/watch?v=3lpcFY-FNec" target="_blank" rel="noopener">Sinus — So geht das! (Lehrerschmidt)</a><span class="res-meta">· kompakte Wiederholung</span></li>
+      <li><a href="https://www.youtube.com/watch?v=PvwE3Iqr5Wk" target="_blank" rel="noopener">Kosinus — einfach erklärt (Lehrerschmidt)</a><span class="res-meta">· Anschluss an Sinus</span></li>
+      <li><a href="https://www.youtube.com/watch?v=82WucXmm770" target="_blank" rel="noopener">Sinus &amp; Kosinus am Einheitskreis — einfach erklärt</a><span class="res-meta">· genau unser Thema</span></li>
+      <li><a href="https://www.youtube.com/watch?v=6V-V03fV9oA" target="_blank" rel="noopener">Sinus &amp; Kosinus am Einheitskreis — Wissen (Klasse 10)</a><span class="res-meta">· kurz und klar</span></li>
+      <li><a href="https://www.youtube.com/watch?v=8CsLLm7qoI8" target="_blank" rel="noopener">Einheitskreis · Übung 1</a><span class="res-meta">· Beispielaufgabe</span></li>
+      <li><a href="https://www.youtube.com/watch?v=tOXVsVeNOHk" target="_blank" rel="noopener">Einheitskreis · Übung 2</a><span class="res-meta">· Beispielaufgabe</span></li>
+      <li><a href="https://www.youtube.com/watch?v=7CZUxuU6nqw" target="_blank" rel="noopener">Einheitskreis · Übung 3</a><span class="res-meta">· Beispielaufgabe</span></li>
+    </ul>
+
+    <div class="subhead">Aufgaben &amp; Übungssammlungen</div>
+    <ul>
+      <li><a href="https://www.schlaukopf.de/gymnasium/klasse10/mathematik/trigonometrie" target="_blank" rel="noopener">Schlaukopf · Trigonometrie Klasse 10</a><span class="res-meta">· interaktive Quizfragen</span></li>
+      <li><a href="https://www.klassenarbeiten.de/gymnasium/klasse10/mathematik/trigonometrie-10-klasse/4319.htm" target="_blank" rel="noopener">Klassenarbeiten.de · Trigonometrie Klasse 10</a><span class="res-meta">· Klassenarbeit zum Üben</span></li>
+      <li><a href="https://www.schlauistwow.de/AB_Sinusfkt_Bogenm.pdf" target="_blank" rel="noopener">Arbeitsblatt · Bogenmaß umrechnen (PDF)</a><span class="res-meta">· direkt zum Drucken</span></li>
+      <li><a href="http://www.raschweb.de/M10-Sinus-Kosinus-Funktionen-Aufg.pdf" target="_blank" rel="noopener">Aufgabensammlung · Sinus- und Kosinusfunktion (PDF)</a><span class="res-meta">· Jahrgangsstufe 10</span></li>
+      <li><a href="https://www.catlux.de/proben/gymnasium/klasse-10/mathematik/sinus-und-kosinusfunktion" target="_blank" rel="noopener">Catlux · Sinus- &amp; Kosinusfunktion</a><span class="res-meta">· Schulaufgaben mit Lösung</span></li>
+      <li><a href="https://www.mathelounge.de/82353/sinusfunktion-und-bogenmass-10-klasse" target="_blank" rel="noopener">Mathelounge · Sinusfunktion &amp; Bogenmaß</a><span class="res-meta">· Diskussion typischer Fragen</span></li>
+      <li><a href="https://lehrplannavigator.nrw.de/system/files/media/document/file/gost_m_silp_umat_ep_sin_2024_04_25.pdf" target="_blank" rel="noopener">QUA-LiS NRW · SILP Sinusfunktion (PDF)</a><span class="res-meta">· offizielle NRW-Vorlage für Lehrkräfte</span></li>
+    </ul>
+
+    <p class="small" style="margin-top: 1.5rem; font-style: italic;">Tipp: Schau dir <em>höchstens 2</em> Videos an — sonst überfrachtest du dich. Eines zur Wiederholung, eines zur Vertiefung. Bei den Aufgaben: lieber 3 Stück sauber rechnen als 10 hektisch durchklicken.</p>
+  </section>
+
+  <footer>
+    Mathematik · Klasse 10 <span class="ornament">✦</span> Vorbereitung für die nächste Stunde <span class="ornament">✦</span> Antworten werden lokal in deinem Browser gespeichert
+  </footer>
+</div>
+
+<div class="save-status" id="save-status">Gespeichert</div>
+
+<script>
+/* ============================================================
+   STATE & PERSISTENCE
+   ============================================================ */
+const STORAGE_KEY = 'welleundkreis_v1';
+const FIELDS = [
+  'cartoon-choice',          // string: lina | tarik | mira | null
+  'cartoon-reason',
+  'ferris-observation',
+  'cartoon-after',
+  'three-properties',
+  'prop-range', 'prop-period', 'prop-zeros',
+  'bogen-quick', 'bogen-reflect',
+  'prop-sincos-common', 'prop-sincos-diff', 'prop-tan',
+  'takeaway-insight', 'takeaway-question',
+  'mystery-guess'
+];
+
+const state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    flashSaved();
+  } catch (e) {}
+}
+
+let saveTimeout;
+function flashSaved() {
+  const el = document.getElementById('save-status');
+  el.classList.add('visible');
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(() => el.classList.remove('visible'), 1200);
+}
+
+/* ============================================================
+   HOOK UP TEXTAREAS
+   ============================================================ */
+document.querySelectorAll('textarea, input[type="text"]').forEach(el => {
+  if (state[el.id]) el.value = state[el.id];
+  el.addEventListener('input', () => {
+    state[el.id] = el.value;
+    saveState();
+    updateSummary();
+    updateProgress();
+  });
+});
+
+/* ============================================================
+   STATION 1: CONCEPT CARTOON
+   ============================================================ */
+const cartoonGrid = document.getElementById('cartoon-grid');
+function applyCartoonChoice() {
+  cartoonGrid.querySelectorAll('.cartoon-figure').forEach(fig => {
+    fig.classList.toggle('selected', fig.dataset.id === state['cartoon-choice']);
+  });
+}
+applyCartoonChoice();
+
+cartoonGrid.querySelectorAll('.cartoon-figure').forEach(fig => {
+  fig.addEventListener('click', () => {
+    state['cartoon-choice'] = (state['cartoon-choice'] === fig.dataset.id) ? null : fig.dataset.id;
+    applyCartoonChoice();
+    saveState();
+    updateSummary();
+    updateProgress();
+  });
+});
+
+/* ============================================================
+   STATION 2: FERRIS WHEEL ANIMATION
+   ============================================================ */
+const ferrisGroup = {
+  gondola: document.getElementById('gondola'),
+  trace: document.getElementById('trace'),
+  traceDot: document.getElementById('trace-dot'),
+  playBtn: document.getElementById('ferris-play'),
+  resetBtn: document.getElementById('ferris-reset'),
+};
+
+let ferrisAnim = null;
+let ferrisTime = 0;
+const ferrisCenter = { x: 160, y: 160 };
+const ferrisRadius = 100;
+const ferrisDuration = 6000; // one rotation
+const tracePoints = [];
+
+function ferrisFrame(now) {
+  const elapsed = now - ferrisStart;
+  const t = (elapsed % ferrisDuration) / ferrisDuration; // 0..1
+  ferrisTime = elapsed;
+
+  // angle: start right (3 o'clock), go counterclockwise => angle = -2π·t (svg y inverted)
+  const angle = -2 * Math.PI * t;
+  const x = ferrisCenter.x + ferrisRadius * Math.cos(angle);
+  const y = ferrisCenter.y + ferrisRadius * Math.sin(angle);
+
+  ferrisGroup.gondola.querySelector('line').setAttribute('x2', x);
+  ferrisGroup.gondola.querySelector('line').setAttribute('y2', y);
+  ferrisGroup.gondola.querySelector('circle').setAttribute('cx', x);
+  ferrisGroup.gondola.querySelector('circle').setAttribute('cy', y);
+
+  // trace
+  const xPlot = 340 + 360 * Math.min(elapsed / (ferrisDuration * 1.5), 1);
+  const yPlot = 160 - (ferrisCenter.y - y); // y on circle relative to center, mapped to ±100
+  if (xPlot < 700) {
+    tracePoints.push({ x: xPlot, y: yPlot });
+    let d = '';
+    tracePoints.forEach((p, i) => {
+      d += (i === 0 ? 'M ' : 'L ') + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ' ';
+    });
+    ferrisGroup.trace.setAttribute('d', d);
+    ferrisGroup.traceDot.setAttribute('cx', xPlot);
+    ferrisGroup.traceDot.setAttribute('cy', yPlot);
+    const hl = document.getElementById('ferris-height-line');
+    hl.setAttribute('x1', x); hl.setAttribute('y1', y);
+    hl.setAttribute('x2', xPlot); hl.setAttribute('y2', y);
+  }
+
+  if (elapsed < ferrisDuration * 1.5) {
+    ferrisAnim = requestAnimationFrame(ferrisFrame);
+  } else {
+    ferrisAnim = null;
+    ferrisGroup.playBtn.textContent = 'Erneut starten';
+  }
+}
+
+let ferrisStart = 0;
+ferrisGroup.playBtn.addEventListener('click', () => {
+  if (ferrisAnim) cancelAnimationFrame(ferrisAnim);
+  tracePoints.length = 0;
+  ferrisGroup.trace.setAttribute('d', '');
+  ferrisStart = performance.now();
+  ferrisGroup.playBtn.textContent = 'Läuft …';
+  ferrisAnim = requestAnimationFrame(ferrisFrame);
+});
+
+ferrisGroup.resetBtn.addEventListener('click', () => {
+  if (ferrisAnim) cancelAnimationFrame(ferrisAnim);
+  ferrisAnim = null;
+  tracePoints.length = 0;
+  ferrisGroup.trace.setAttribute('d', '');
+  ferrisGroup.gondola.querySelector('line').setAttribute('x2', 260);
+  ferrisGroup.gondola.querySelector('line').setAttribute('y2', 160);
+  ferrisGroup.gondola.querySelector('circle').setAttribute('cx', 260);
+  ferrisGroup.gondola.querySelector('circle').setAttribute('cy', 160);
+  ferrisGroup.traceDot.setAttribute('cx', 340);
+  ferrisGroup.traceDot.setAttribute('cy', 160);
+  const hlr = document.getElementById('ferris-height-line');
+  hlr.setAttribute('x1', 260); hlr.setAttribute('y1', 160);
+  hlr.setAttribute('x2', 340); hlr.setAttribute('y2', 160);
+  ferrisGroup.playBtn.textContent = 'Drehung starten';
+});
+
+/* ============================================================
+   STATION 3: UNIT CIRCLE + LIVE GRAPH
+   ============================================================ */
+const circ = {
+  alphaSlider: document.getElementById('alpha-slider'),
+  alphaValue: document.getElementById('alpha-value'),
+  alphaLabel: document.getElementById('alpha-label'),
+  pointEl: document.getElementById('circle-point'),
+  radiusLine: document.getElementById('radius-line'),
+  sinLine: document.getElementById('sin-line'),
+  cosLine: document.getElementById('cos-line'),
+  arc: document.getElementById('angle-arc'),
+  trace: document.getElementById('circle-trace'),
+  traceCos: document.getElementById('circle-trace-cos'),
+  graphDot: document.getElementById('circle-graph-dot'),
+  ticks: document.getElementById('angle-ticks'),
+  autoBtn: document.getElementById('alpha-auto'),
+  cosBtn: document.getElementById('toggle-cos'),
+};
+
+const RADIUS = 120;
+const SCALE_Y = 100; // 1 unit = 100 px on graph
+const GRAPH_X_PER_DEG = 320 / 720; // 720° fit into 320 px
+
+let cosVisible = false;
+let autoAnim = null;
+
+function setupAngleTicks() {
+  const ticks = [
+    { deg: 90, label: 'π/2' },
+    { deg: 180, label: 'π' },
+    { deg: 270, label: '3π/2' },
+    { deg: 360, label: '2π' },
+    { deg: 450, label: '5π/2' },
+    { deg: 540, label: '3π' },
+    { deg: 720, label: '4π' },
+  ];
+  ticks.forEach(t => {
+    const x = t.deg * GRAPH_X_PER_DEG;
+    const tick = `<line x1="${x}" y1="-3" x2="${x}" y2="3" stroke="#7d7560"/>
+                  <text x="${x}" y="18" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">${t.label}</text>`;
+    circ.ticks.insertAdjacentHTML('beforeend', tick);
+  });
+}
+setupAngleTicks();
+
+function updateCircle(deg) {
+  const rad = deg * Math.PI / 180;
+  const px = RADIUS * Math.cos(rad);
+  const py = -RADIUS * Math.sin(rad); // SVG y down
+
+  circ.pointEl.setAttribute('cx', px);
+  circ.pointEl.setAttribute('cy', py);
+  circ.radiusLine.setAttribute('x2', px);
+  circ.radiusLine.setAttribute('y2', py);
+
+  // sin (y-projection): vertical line from (px, 0) to (px, py)
+  circ.sinLine.setAttribute('x1', px);
+  circ.sinLine.setAttribute('y1', 0);
+  circ.sinLine.setAttribute('x2', px);
+  circ.sinLine.setAttribute('y2', py);
+
+  // cos (x-projection): horizontal line from (0,0) to (px, 0) — visualize on x-axis
+  circ.cosLine.setAttribute('x2', px);
+  circ.cosLine.setAttribute('y2', 0);
+  circ.cosLine.setAttribute('opacity', cosVisible ? 1 : 0.7);
+
+  // arc
+  if (deg > 0) {
+    const arcRad = 32;
+    const startX = arcRad;
+    const startY = 0;
+    const endX = arcRad * Math.cos(rad);
+    const endY = -arcRad * Math.sin(rad);
+    const largeArc = (deg % 360) > 180 ? 1 : 0;
+    const sweep = 0;
+    const fullRotations = Math.floor(deg / 360);
+    if (fullRotations >= 1) {
+      // simple full circle
+      circ.arc.setAttribute('d', `M ${arcRad} 0 A ${arcRad} ${arcRad} 0 1 0 ${-arcRad} 0 A ${arcRad} ${arcRad} 0 1 0 ${arcRad} 0`);
+    } else {
+      circ.arc.setAttribute('d', `M ${startX} ${startY} A ${arcRad} ${arcRad} 0 ${largeArc} ${sweep} ${endX} ${endY}`);
+    }
+  } else {
+    circ.arc.setAttribute('d', '');
+  }
+
+  // alpha label slightly inside arc
+  const labelRad = 44;
+  const labelAngle = rad / 2;
+  const lx = labelRad * Math.cos(labelAngle);
+  const ly = -labelRad * Math.sin(labelAngle);
+  circ.alphaLabel.setAttribute('x', lx);
+  circ.alphaLabel.setAttribute('y', ly);
+
+  // build sin trace
+  let dSin = '';
+  let dCos = '';
+  for (let d = 0; d <= deg; d += 2) {
+    const r = d * Math.PI / 180;
+    const xg = d * GRAPH_X_PER_DEG;
+    const ysin = -SCALE_Y * Math.sin(r);
+    const ycos = -SCALE_Y * Math.cos(r);
+    dSin += (d === 0 ? 'M ' : 'L ') + xg.toFixed(2) + ' ' + ysin.toFixed(2) + ' ';
+    dCos += (d === 0 ? 'M ' : 'L ') + xg.toFixed(2) + ' ' + ycos.toFixed(2) + ' ';
+  }
+  circ.trace.setAttribute('d', dSin);
+  circ.traceCos.setAttribute('d', dCos);
+  circ.traceCos.setAttribute('opacity', cosVisible ? 1 : 0);
+
+  // dot at the end of sin trace
+  const xg = deg * GRAPH_X_PER_DEG;
+  const ysin = -SCALE_Y * Math.sin(rad);
+  circ.graphDot.setAttribute('cx', xg);
+  circ.graphDot.setAttribute('cy', ysin);
+
+  // value label
+  let display;
+  if (deg === 0) display = '0°';
+  else if (deg === 90) display = '90° = π/2';
+  else if (deg === 180) display = '180° = π';
+  else if (deg === 270) display = '270° = 3π/2';
+  else if (deg === 360) display = '360° = 2π';
+  else if (deg === 720) display = '720° = 4π';
+  else display = deg + '°';
+  circ.alphaValue.textContent = display;
+
+  // --- live value readout ---
+  const sinVal = Math.sin(rad);
+  const cosVal = Math.cos(rad);
+  const sinStr = sinVal.toFixed(3);
+  const cosStr = cosVal.toFixed(3);
+  const readoutAngle = Math.round(deg) + '°';
+  document.getElementById('readout-sin').innerHTML = `sin(${readoutAngle}) = <strong>${sinStr}</strong>`;
+  const readoutCos = document.getElementById('readout-cos');
+  readoutCos.innerHTML = `cos(${readoutAngle}) = <strong>${cosStr}</strong>`;
+  readoutCos.classList.toggle('cos-on', cosVisible);
+
+  // --- sin horizontal projection to y-axis ---
+  const ph = document.getElementById('sin-proj-h');
+  ph.setAttribute('x1', px); ph.setAttribute('y1', py);
+  ph.setAttribute('x2', 0);  ph.setAttribute('y2', py);
+  document.getElementById('sin-axis-dot').setAttribute('cy', py);
+  const sinAxisVal = document.getElementById('sin-axis-val');
+  sinAxisVal.setAttribute('y', py);
+  sinAxisVal.textContent = sinStr;
+
+  // --- cos value readout on x-axis ---
+  document.getElementById('cos-axis-dot').setAttribute('cx', px);
+  document.getElementById('cos-axis-dot').setAttribute('opacity', cosVisible ? 1 : 0);
+  const cosAxisVal = document.getElementById('cos-axis-val');
+  cosAxisVal.setAttribute('x', px);
+  cosAxisVal.textContent = cosStr;
+  cosAxisVal.setAttribute('opacity', cosVisible ? 1 : 0);
+
+  // --- right triangle (filled polygon + right-angle marker + labels) ---
+  document.getElementById('triangle').setAttribute('points', `0,0 ${px},0 ${px},${py}`);
+  // Right-angle marker at (px, 0): small L-shape pointing into triangle interior
+  const sx = px >= 0 ? -1 : 1;     // direction toward origin
+  const sy = py < 0 ? -1 : 1;      // direction toward point
+  const m = 9;
+  const ra = document.getElementById('right-angle');
+  if (Math.abs(px) > m + 1) {
+    ra.setAttribute('d', `M ${px + sx*m} 0 L ${px + sx*m} ${sy*m} L ${px} ${sy*m}`);
+    ra.setAttribute('opacity', 0.7);
+  } else {
+    ra.setAttribute('opacity', 0);
+  }
+  // Labels track the triangle sides (only shown when triangle is non-degenerate)
+  const triVisible = Math.abs(px) > 12 && Math.abs(py) > 12;
+  const labOpa = triVisible ? 1 : 0;
+  // Hypotenuse label (along radius), perpendicular offset
+  const hypoMid = { x: px/2, y: py/2 };
+  const hypoLen = Math.hypot(px, py);
+  const nx = hypoLen ? -py / hypoLen : 0;   // unit normal (perpendicular to radius)
+  const ny = hypoLen ?  px / hypoLen : 0;
+  const hypoOff = (px*ny - py*nx) > 0 ? -14 : 14; // outward from triangle
+  const lh = document.getElementById('label-hypo');
+  lh.setAttribute('x', hypoMid.x + nx * hypoOff);
+  lh.setAttribute('y', hypoMid.y + ny * hypoOff);
+  lh.setAttribute('opacity', labOpa);
+  // sin α label (right side of vertical leg, or left if px<0)
+  const lo = document.getElementById('label-opp');
+  lo.setAttribute('x', px + (px >= 0 ? 8 : -8));
+  lo.setAttribute('y', py / 2);
+  lo.setAttribute('text-anchor', px >= 0 ? 'start' : 'end');
+  lo.setAttribute('opacity', labOpa);
+  // cos α label (below horizontal leg, or above if py>0)
+  const la = document.getElementById('label-adj');
+  la.setAttribute('x', px / 2);
+  la.setAttribute('y', py < 0 ? 14 : -6);
+  la.setAttribute('opacity', labOpa);
+
+  // --- cos graph dot ---
+  const cgdc = document.getElementById('circle-graph-dot-cos');
+  cgdc.setAttribute('cx', deg * GRAPH_X_PER_DEG);
+  cgdc.setAttribute('cy', -SCALE_Y * cosVal);
+  cgdc.setAttribute('opacity', cosVisible ? 1 : 0);
+}
+
+circ.alphaSlider.addEventListener('input', e => {
+  if (autoAnim) { cancelAnimationFrame(autoAnim); autoAnim = null; circ.autoBtn.textContent = 'Automatisch'; }
+  updateCircle(parseInt(e.target.value));
+});
+
+circ.autoBtn.addEventListener('click', () => {
+  if (autoAnim) {
+    cancelAnimationFrame(autoAnim);
+    autoAnim = null;
+    circ.autoBtn.textContent = 'Automatisch';
+    return;
+  }
+  let last = performance.now();
+  let val = parseInt(circ.alphaSlider.value);
+  function step(now) {
+    const dt = now - last;
+    last = now;
+    val += dt * 0.06; // deg per ms
+    if (val >= 720) val = 0;
+    circ.alphaSlider.value = val;
+    updateCircle(val);
+    autoAnim = requestAnimationFrame(step);
+  }
+  circ.autoBtn.textContent = 'Stopp';
+  autoAnim = requestAnimationFrame(step);
+});
+
+circ.cosBtn.addEventListener('click', () => {
+  cosVisible = !cosVisible;
+  circ.cosBtn.textContent = cosVisible ? 'Breite (x) ausblenden' : 'Breite (x) zeigen';
+  updateCircle(parseInt(circ.alphaSlider.value));
+});
+
+updateCircle(0);
+
+/* ============================================================
+   STATION 5: BOGENMASS
+   ============================================================ */
+const BOGEN_RADIUS = 90;
+const BOGEN_RULER_SCALE = 90 / Math.PI; // 1 rad = 90/π px
+
+const RAD_LABEL = {
+  30: 'π/6', 45: 'π/4', 60: 'π/3', 90: 'π/2',
+  120: '2π/3', 135: '3π/4', 180: 'π', 270: '3π/2', 360: '2π'
+};
+
+function updateBogen(deg) {
+  const rad = deg * Math.PI / 180;
+  // arc on the unit circle (radius 90, drawn counterclockwise = upward in SVG)
+  const ex = BOGEN_RADIUS * Math.cos(rad);
+  const ey = -BOGEN_RADIUS * Math.sin(rad);
+  const arc = document.getElementById('bogen-arc');
+  if (deg <= 0) {
+    arc.setAttribute('d', '');
+  } else if (deg >= 360) {
+    arc.setAttribute('d', `M ${BOGEN_RADIUS} 0 A ${BOGEN_RADIUS} ${BOGEN_RADIUS} 0 1 0 ${-BOGEN_RADIUS} 0 A ${BOGEN_RADIUS} ${BOGEN_RADIUS} 0 1 0 ${BOGEN_RADIUS} 0`);
+  } else {
+    const largeArc = deg > 180 ? 1 : 0;
+    arc.setAttribute('d', `M ${BOGEN_RADIUS} 0 A ${BOGEN_RADIUS} ${BOGEN_RADIUS} 0 ${largeArc} 0 ${ex.toFixed(2)} ${ey.toFixed(2)}`);
+  }
+  document.getElementById('bogen-radius').setAttribute('x2', ex.toFixed(2));
+  document.getElementById('bogen-radius').setAttribute('y2', ey.toFixed(2));
+  // alpha label inside the arc
+  const labelRad = 26;
+  const lx = labelRad * Math.cos(rad / 2);
+  const ly = -labelRad * Math.sin(rad / 2);
+  const al = document.getElementById('bogen-alpha');
+  al.setAttribute('x', lx.toFixed(1));
+  al.setAttribute('y', ly.toFixed(1));
+  // unrolled ruler
+  const len = rad * BOGEN_RULER_SCALE;
+  document.getElementById('bogen-line').setAttribute('x2', len.toFixed(2));
+  const radStr = RAD_LABEL[deg] || (rad.toFixed(3));
+  document.getElementById('bogen-value').textContent = `α = ${deg}° = ${radStr} ≈ ${rad.toFixed(3)}`;
+}
+
+document.querySelectorAll('.bogen-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.bogen-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateBogen(parseInt(btn.dataset.deg));
+  });
+});
+updateBogen(60);
+
+/* ============================================================
+   STATION 6: THREE FUNCTIONS
+   ============================================================ */
+const three = {
+  paths: {
+    sin: document.getElementById('path-sin'),
+    cos: document.getElementById('path-cos'),
+    tan: document.getElementById('path-tan'),
+  },
+  pills: document.querySelectorAll('.fn-pill'),
+  ticks: document.getElementById('three-xticks'),
+};
+
+const visibleFns = { sin: true, cos: true, tan: false };
+
+function setupThreeXTicks() {
+  const labels = [
+    { x: -2*Math.PI, label: '−2π' },
+    { x: -Math.PI, label: '−π' },
+    { x: -Math.PI/2, label: '−π/2' },
+    { x: Math.PI/2, label: 'π/2' },
+    { x: Math.PI, label: 'π' },
+    { x: 2*Math.PI, label: '2π' },
+  ];
+  // x range -2π .. 2π, plotted from x=40 to x=680, center at x=360
+  const xToPx = x => 360 + (x / (2 * Math.PI)) * 320;
+  labels.forEach(l => {
+    const px = xToPx(l.x);
+    three.ticks.insertAdjacentHTML('beforeend',
+      `<line x1="${px}" y1="156" x2="${px}" y2="164" stroke="#7d7560"/>
+       <text x="${px}" y="178" fill="#7d7560" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">${l.label}</text>`
+    );
+  });
+}
+setupThreeXTicks();
+
+function buildPath(fn) {
+  const xMin = -2 * Math.PI, xMax = 2 * Math.PI;
+  const xToPx = x => 360 + (x / (2 * Math.PI)) * 320;
+  const yToPx = y => 160 - y * 80;
+  let d = '';
+  let started = false;
+  const step = 0.02;
+  let prev = null;
+  for (let x = xMin; x <= xMax; x += step) {
+    let y;
+    if (fn === 'sin') y = Math.sin(x);
+    else if (fn === 'cos') y = Math.cos(x);
+    else if (fn === 'tan') {
+      y = Math.tan(x);
+      // discontinuity break
+      if (Math.abs(y) > 6) { started = false; continue; }
+    }
+    const px = xToPx(x);
+    const py = yToPx(y);
+    if (!started) { d += 'M ' + px.toFixed(1) + ' ' + py.toFixed(1) + ' '; started = true; }
+    else d += 'L ' + px.toFixed(1) + ' ' + py.toFixed(1) + ' ';
+  }
+  return d;
+}
+
+const _pathCache = {};
+function getCachedPath(fn) {
+  if (!_pathCache[fn]) _pathCache[fn] = buildPath(fn);
+  return _pathCache[fn];
+}
+
+function updateThree() {
+  ['sin','cos','tan'].forEach(fn => {
+    three.paths[fn].setAttribute('d', visibleFns[fn] ? getCachedPath(fn) : '');
+  });
+  document.getElementById('tan-asymptotes').setAttribute('opacity', visibleFns.tan ? 0.4 : 0);
+}
+updateThree();
+
+three.pills.forEach(pill => {
+  pill.addEventListener('click', () => {
+    const fn = pill.dataset.fn;
+    visibleFns[fn] = !visibleFns[fn];
+    pill.classList.toggle('active', visibleFns[fn]);
+    updateThree();
+  });
+});
+
+document.querySelectorAll('.legend-row').forEach(row => {
+  row.addEventListener('click', () => {
+    const fn = row.dataset.fn;
+    visibleFns[fn] = !visibleFns[fn];
+    document.querySelector(`.fn-pill[data-fn="${fn}"]`).classList.toggle('active', visibleFns[fn]);
+    updateThree();
+  });
+});
+
+/* ============================================================
+   PROGRESS NAV
+   ============================================================ */
+const progressItems = document.querySelectorAll('.progress-item');
+progressItems.forEach(item => {
+  item.addEventListener('click', () => {
+    const target = document.getElementById(item.dataset.target);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+function updateProgress() {
+  const stationDone = {
+    'station-1': !!state['cartoon-choice'] || (state['cartoon-reason'] && state['cartoon-reason'].length > 5),
+    'station-2': (state['ferris-observation'] || '').length > 5,
+    'station-3': (state['three-properties'] || '').length > 5,
+    'station-4': ['prop-range','prop-period','prop-zeros'].some(k => (state[k] || '').length > 3),
+    'station-5': (state['bogen-quick'] || '').length > 0 || (state['bogen-reflect'] || '').length > 3,
+    'station-6': ['prop-sincos-common','prop-sincos-diff','prop-tan'].some(k => (state[k] || '').length > 3),
+    'station-7': (state['takeaway-insight'] || '').length > 3 || (state['takeaway-question'] || '').length > 3,
+  };
+  progressItems.forEach(item => {
+    const done = stationDone[item.dataset.target];
+    item.classList.toggle('done', !!done);
+    if (done && !item.querySelector('.check')) {
+      item.insertAdjacentHTML('afterbegin', '<span class="check">✓</span>');
+    } else if (!done && item.querySelector('.check')) {
+      item.querySelector('.check').remove();
+    }
+  });
+}
+
+// Active station indicator on scroll
+const stationsForObserver = document.querySelectorAll('.station');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      progressItems.forEach(p => p.classList.toggle('active', p.dataset.target === entry.target.id));
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+stationsForObserver.forEach(s => observer.observe(s));
+
+/* ============================================================
+   SUMMARY CARD
+   ============================================================ */
+function escapeHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function updateSummary() {
+  const c = document.getElementById('summary-content');
+  const insight = state['takeaway-insight'] || '';
+  const question = state['takeaway-question'] || '';
+  const cartoonChoice = state['cartoon-choice'];
+  const cartoonAfter = state['cartoon-after'] || '';
+  const threeProps = state['three-properties'] || '';
+  const mystery = state['mystery-guess'] || '';
+
+  if (!insight && !question && !cartoonChoice && !threeProps) {
+    c.innerHTML = '<p class="summary-empty">Sobald du Felder oben ausfüllst, erscheint hier deine Zusammenfassung — bring sie in die Stunde mit (Screenshot oder ausgedruckt).</p>';
+    return;
+  }
+
+  let html = '';
+
+  if (cartoonChoice) {
+    const names = { lina: 'Lina', tarik: 'Tarik', mira: 'Mira' };
+    html += `<div class="summary-quote">
+      <div class="summary-quote-label">Meine erste Vermutung</div>
+      Ich stimmte ${names[cartoonChoice]} zu.
+    </div>`;
+  }
+
+  if (threeProps) {
+    html += `<div class="summary-quote">
+      <div class="summary-quote-label">Drei Eigenschaften des Sinusgraphen</div>
+      ${escapeHtml(threeProps)}
+    </div>`;
+  }
+
+  if (insight) {
+    html += `<div class="summary-quote">
+      <div class="summary-quote-label">Wichtigste Erkenntnis</div>
+      ${escapeHtml(insight)}
+    </div>`;
+  }
+
+  if (question) {
+    html += `<div class="summary-quote">
+      <div class="summary-quote-label">Meine Frage für die Stunde</div>
+      ${escapeHtml(question)}
+    </div>`;
+  }
+
+  if (mystery) {
+    html += `<div class="summary-quote">
+      <div class="summary-quote-label">Bonus-Vermutung (Radius 2)</div>
+      ${escapeHtml(mystery)}
+    </div>`;
+  }
+
+  c.innerHTML = html;
+}
+updateSummary();
+updateProgress();
+
+/* ============================================================
+   PRINT & RESET
+   ============================================================ */
+document.getElementById('print-summary').addEventListener('click', () => {
+  document.getElementById('summary-card').scrollIntoView({ behavior: 'instant', block: 'start' });
+  setTimeout(() => window.print(), 200);
+});
+
+document.getElementById('reset-all').addEventListener('click', () => {
+  if (!confirm('Wirklich alle deine Eingaben löschen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  Object.keys(state).forEach(k => delete state[k]);
+  document.querySelectorAll('textarea, input[type="text"]').forEach(el => el.value = '');
+  applyCartoonChoice();
+  updateSummary();
+  updateProgress();
+});
+
+</script>
+</body>
+</html>
